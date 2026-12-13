@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement History')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('My Placement History & Report')}"></header>
+        <main class="content-body">
+            <div class="panel-card mb-4">
+                <div class="panel-card-header">
+                    <h6 class="mb-0 fw-bold text-success"><i class="bi bi-award-fill me-2"></i>Selected Offers</h6>
+                    <a th:href="@{/student/history/export/csv}" class="btn btn-sm btn-success">
+                        <i class="bi bi-download me-1"></i> Download My Placement Report (CSV)
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Offered CTC</th>
+                            <th>Selection Date</th>
+                            <th>Remarks</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(results)}">
+                            <td colspan="5" class="text-center text-muted py-4">No final placement offers recorded yet. Keep applying!</td>
+                        </tr>
+                        <tr th:each="r : ${results}">
+                            <td class="fw-bold text-primary" th:text="${r.company.companyName}">Company</td>
+                            <td th:text="${r.jobRole}">Role</td>
+                            <td><span class="badge bg-success-subtle text-success fs-6" th:text="${r.offeredCtc} + ' LPA'">6.5 LPA</span></td>
+                            <td th:text="${r.selectionDate}">Date</td>
+                            <td class="small text-muted" th:text="${r.remarks}">Remarks</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <h6 class="mb-0 fw-bold">Complete Drive Participation History</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>Applied On</th>
+                            <th>Final / Current Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(applications)}">
+                            <td colspan="4" class="text-center text-muted py-4">No drive history available.</td>
+                        </tr>
+                        <tr th:each="a : ${applications}">
+                            <td class="fw-semibold" th:text="${a.companyName}">Company</td>
+                            <td th:text="${a.jobRole}">Role</td>
+                            <td class="small" th:text="${#temporals.format(a.applicationDate, 'dd MMM yyyy')}">Date</td>
+                            <td><span class="badge" th:classappend="${a.statusBadgeClass}" th:text="${a.statusDisplayName}">Status</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

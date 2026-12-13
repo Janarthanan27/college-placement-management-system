@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Officers')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Manage Placement Officers')}"></header>
+        <main class="content-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="panel-card p-4">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-plus me-2"></i>Add Placement Officer</h6>
+                        <form th:action="@{/admin/officers}" th:object="${officerRequest}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Full Name *</label>
+                                <input type="text" th:field="*{fullName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Email *</label>
+                                <input type="email" th:field="*{email}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{email}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Password *</label>
+                                <input type="password" th:field="*{password}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{password}"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Create Officer Account</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <h6 class="mb-0 fw-bold">Placement Officer Accounts</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(officers)}">
+                                    <td colspan="5" class="text-center text-muted py-4">No placement officer accounts found.</td>
+                                </tr>
+                                <tr th:each="o : ${officers}">
+                                    <td class="fw-semibold" th:text="${o.fullName}">Name</td>
+                                    <td th:text="${o.email}">Email</td>
+                                    <td>
+                                        <span th:classappend="${o.enabled} ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
+                                              class="badge" th:text="${o.enabled} ? 'Active' : 'Disabled'">Active</span>
+                                    </td>
+                                    <td class="small text-muted" th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/officers/toggle/{id}(id=${o.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning me-1"
+                                                    th:text="${o.enabled} ? 'Disable' : 'Enable'">Toggle</button>
+                                        </form>
+                                        <form th:action="@{/admin/officers/delete/{id}(id=${o.id})}" method="post" class="d-inline"
+                                              data-confirm="Delete this Placement Officer account?">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

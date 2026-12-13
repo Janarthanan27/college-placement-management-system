@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Officer Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Placement Officer Dashboard')}"></header>
+        <main class="content-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Drive Notifications -->
+            <div th:if="${!#lists.isEmpty(upcomingDrives)}" class="drive-notification-banner mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <i class="bi bi-bell-fill text-primary me-2"></i>
+                    <strong>Upcoming Placement Drives:</strong>
+                    <span th:text="${#lists.size(upcomingDrives)} + ' active company drive(s) scheduled.'">Drives</span>
+                </div>
+                <a th:href="@{/officer/companies/new}" class="btn btn-sm btn-primary">+ Publish New Drive</a>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="stat-label">Upcoming Drives</div>
+                                <div class="stat-value mt-1" th:text="${stats.activeDrivesCount}">0</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-calendar2-check"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="stat-label">Registered Students</div>
+                                <div class="stat-value mt-1" th:text="${stats.totalStudents}">0</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-people"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="stat-label">Total Applications</div>
+                                <div class="stat-value mt-1" th:text="${stats.totalApplications}">0</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-file-earmark-text"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="stat-label">Selections Made</div>
+                                <div class="stat-value mt-1" th:text="${stats.totalOffers}">0</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="panel-card h-100">
+                        <div class="panel-card-header">
+                            <h6 class="mb-0 fw-bold">Upcoming Placement Drives</h6>
+                            <a th:href="@{/officer/eligibility}" class="btn btn-sm btn-outline-primary">Check Eligibility Lists</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Role</th>
+                                    <th>Min CGPA</th>
+                                    <th>Drive Date</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(upcomingDrives)}">
+                                    <td colspan="4" class="text-center text-muted py-4">No upcoming drives.</td>
+                                </tr>
+                                <tr th:each="d : ${upcomingDrives}">
+                                    <td class="fw-semibold" th:text="${d.companyName}">Company</td>
+                                    <td th:text="${d.jobRole}">Role</td>
+                                    <td th:text="${d.eligibility != null ? d.eligibility.minimumCgpa : 'N/A'}">7.0</td>
+                                    <td th:text="${d.driveDate}">Date</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="panel-card h-100">
+                        <div class="panel-card-header">
+                            <h6 class="mb-0 fw-bold">Application Stage Statistics</h6>
+                            <a th:href="@{/officer/applications}" class="btn btn-sm btn-outline-primary">Update Statuses</a>
+                        </div>
+                        <div class="p-3">
+                            <div th:each="entry : ${stats.applicationsByStatus}" class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="fw-medium" th:text="${entry.key}">Stage</span>
+                                <span class="badge bg-primary-subtle text-primary px-3" th:text="${entry.value}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

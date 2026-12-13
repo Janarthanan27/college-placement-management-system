@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Company Drives')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Available Company Drives & Eligibility')}"></header>
+        <main class="content-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Filter Bar -->
+            <div class="panel-card p-3 mb-4">
+                <form th:action="@{/student/companies}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                               placeholder="Search company, role, location...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="department" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"
+                                    th:selected="${dept == department}"></option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="eligibleOnly" name="eligibleOnly"
+                                   value="true" th:checked="${eligibleOnly}">
+                            <label class="form-check-label small fw-semibold" for="eligibleOnly">Eligible Only</label>
+                        </div>
+                    </div>
+                    <div class="col-auto ms-auto">
+                        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Apply Filter</button>
+                        <a th:href="@{/student/companies}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${#maps.isEmpty(driveMap)}" class="panel-card p-5 text-center text-muted">
+                No company drives match your current filters.
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6" th:each="entry : ${driveMap}">
+                    <div class="panel-card h-100 d-flex flex-column"
+                         th:with="company=${entry.key}, elig=${entry.value}">
+                        <div class="panel-card-header">
+                            <div>
+                                <h5 class="mb-0 fw-bold text-primary" th:text="${company.companyName}">Company</h5>
+                                <div class="small text-muted" th:text="${company.jobRole} + ' • ' + ${company.jobLocation}">Role</div>
+                            </div>
+                            <span class="badge bg-primary fs-6" th:text="${company.packageCtc} + ' LPA'">6.5 LPA</span>
+                        </div>
+
+                        <div class="p-3 flex-grow-1">
+                            <p class="small text-muted mb-3" th:text="${company.jobDescription}">Description</p>
+
+                            <div class="row g-2 small mb-3 bg-light p-2 rounded">
+                                <div class="col-6"><strong>Drive Date:</strong> <span th:text="${company.driveDate}">Date</span></div>
+                                <div class="col-6"><strong>Deadline:</strong> <span th:text="${company.applicationDeadline}">Date</span></div>
+                                <div class="col-6" th:if="${company.eligibility != null}">
+                                    <strong>Min CGPA:</strong> <span th:text="${company.eligibility.minimumCgpa}">7.0</span>
+                                </div>
+                                <div class="col-6" th:if="${company.eligibility != null}">
+                                    <strong>Max Backlogs:</strong> <span th:text="${company.eligibility.maxAllowedBacklogs}">0</span>
+                                </div>
+                                <div class="col-12" th:if="${company.eligibility != null}">
+                                    <strong>Departments:</strong> <span th:text="${company.eligibility.requiredDepartment}">ALL</span>
+                                    (Batch <span th:text="${company.eligibility.requiredGraduationYear}">2026</span>)
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Eligibility Result -->
+                            <div th:if="${elig.eligible}" class="alert alert-success py-2 px-3 small mb-0">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                <strong>Eligible:</strong> You satisfy all eligibility requirements for this drive.
+                            </div>
+                            <div th:if="${!elig.eligible}" class="alert alert-danger py-2 px-3 small mb-0">
+                                <i class="bi bi-x-circle-fill me-1"></i>
+                                <strong>Not Eligible:</strong> <span th:text="${elig.reasonSummary}">Reason</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 border-top bg-light d-flex justify-content-end">
+                            <span th:if="${elig.alreadyApplied}" class="badge bg-secondary px-3 py-2">
+                                <i class="bi bi-check2-all me-1"></i> Already Applied
+                            </span>
+
+                            <span th:if="${!elig.alreadyApplied and elig.deadlinePassed}" class="badge bg-warning text-dark px-3 py-2">
+                                Application Deadline Passed
+                            </span>
+
+                            <form th:if="${elig.eligible and !elig.alreadyApplied and !elig.deadlinePassed}"
+                                  th:action="@{/student/companies/{id}/apply(id=${company.id})}" method="post"
+                                  data-confirm="Confirm your job application for this company drive?">
+                                <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">
+                                    <i class="bi bi-send me-1"></i> Apply Now
+                                </button>
+                            </form>
+
+                            <button th:if="${!elig.eligible and !elig.alreadyApplied and !elig.deadlinePassed}"
+                                    type="button" class="btn btn-outline-secondary btn-sm" disabled>
+                                Not Eligible to Apply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

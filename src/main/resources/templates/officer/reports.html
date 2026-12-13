@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Selection Reports')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Selection Statistics & Reports')}"></header>
+        <main class="content-body">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Placed Students</div>
+                        <div class="stat-value mt-1" th:text="${stats.totalPlacedStudents}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Placement Rate</div>
+                        <div class="stat-value mt-1"><span th:text="${stats.placementPercentage}">0</span>%</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Average CTC</div>
+                        <div class="stat-value mt-1"><span th:text="${stats.averagePackageCtc}">0</span> LPA</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Highest CTC</div>
+                        <div class="stat-value mt-1"><span th:text="${stats.highestPackageCtc}">0</span> LPA</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <h6 class="mb-0 fw-bold">Selected Students List</h6>
+                    <a th:href="@{/officer/reports/export/csv}" class="btn btn-sm btn-success">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Reg. No</th>
+                            <th>Student</th>
+                            <th>Department</th>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Offered CTC</th>
+                            <th>Selection Date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(results)}">
+                            <td colspan="7" class="text-center text-muted py-4">No selections recorded yet.</td>
+                        </tr>
+                        <tr th:each="r : ${results}">
+                            <td class="fw-semibold" th:text="${r.student.registrationNumber}">RegNo</td>
+                            <td th:text="${r.student.fullName}">Name</td>
+                            <td th:text="${r.student.department}">Dept</td>
+                            <td class="fw-semibold text-primary" th:text="${r.company.companyName}">Company</td>
+                            <td th:text="${r.jobRole}">Role</td>
+                            <td><span class="badge bg-success-subtle text-success" th:text="${r.offeredCtc} + ' LPA'">CTC</span></td>
+                            <td th:text="${r.selectionDate}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

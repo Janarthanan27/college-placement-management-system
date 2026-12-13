@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Company Drive' : 'Add Company Drive')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Company Drive' : 'Add Company Drive')}"></header>
+        <main class="content-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="panel-card p-4" style="max-width: 960px;">
+                <form th:action="${isEdit} ? @{/admin/companies/edit/{id}(id=${companyDto.id})} : @{/admin/companies/new}"
+                      th:object="${companyDto}" method="post" novalidate>
+                    <h6 class="fw-bold text-primary mb-3">Company & Drive Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Company Name *</label>
+                            <input type="text" th:field="*{companyName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('companyName')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{companyName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Job Role *</label>
+                            <input type="text" th:field="*{jobRole}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('jobRole')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{jobRole}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Package CTC (LPA) *</label>
+                            <input type="number" step="0.1" min="0.1" th:field="*{packageCtc}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('packageCtc')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{packageCtc}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Application Deadline *</label>
+                            <input type="date" th:field="*{applicationDeadline}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('applicationDeadline')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{applicationDeadline}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Drive Date *</label>
+                            <input type="date" th:field="*{driveDate}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('driveDate')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{driveDate}"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Job Location *</label>
+                            <input type="text" th:field="*{jobLocation}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('jobLocation')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{jobLocation}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Drive Status</label>
+                            <select th:field="*{active}" class="form-select">
+                                <option th:value="true">Active (Open)</option>
+                                <option th:value="false">Closed</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Job Description</label>
+                            <textarea th:field="*{jobDescription}" rows="3" class="form-control"></textarea>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="fw-bold text-primary mb-3">Eligibility Criteria</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Required Department(s) *</label>
+                            <input type="text" th:field="*{requiredDepartment}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('requiredDepartment')} ? 'is-invalid'"
+                                   placeholder="e.g., Information Technology, Computer Science or ALL" required>
+                            <div class="form-text">Comma-separated department names or <code>ALL</code>.</div>
+                            <div class="invalid-feedback" th:errors="*{requiredDepartment}"></div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Min CGPA *</label>
+                            <input type="number" step="0.01" min="0" max="10" th:field="*{minimumCgpa}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('minimumCgpa')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{minimumCgpa}"></div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Max Backlogs *</label>
+                            <input type="number" min="0" th:field="*{maxAllowedBacklogs}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('maxAllowedBacklogs')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{maxAllowedBacklogs}"></div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Grad Year *</label>
+                            <input type="number" th:field="*{requiredGraduationYear}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('requiredGraduationYear')} ? 'is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{requiredGraduationYear}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min 10th %</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{minimumTenthPercentage}" class="form-control">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min 12th %</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{minimumTwelfthPercentage}" class="form-control">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">History of Arrears Allowed?</label>
+                            <select th:field="*{allowHistoryOfArrears}" class="form-select">
+                                <option th:value="true">Yes</option>
+                                <option th:value="false">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Company Drive</button>
+                        <a th:href="@{/admin/companies}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

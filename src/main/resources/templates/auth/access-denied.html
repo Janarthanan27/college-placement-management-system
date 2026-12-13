@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card p-5 text-center" style="max-width: 500px;">
+        <div class="text-danger mb-3"><i class="bi bi-shield-lock-fill display-3"></i></div>
+        <h3 class="fw-bold mb-2">403 - Access Denied</h3>
+        <p class="text-muted mb-4">
+            You do not have permission to view this page. Please return to your authorized dashboard.
+        </p>
+        <a th:href="@{/}" class="btn btn-primary px-4">Return to My Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

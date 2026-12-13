@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track Applications')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Track Student Applications & Update Status')}"></header>
+        <main class="content-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <form th:action="@{/officer/applications}" method="get" class="row g-2 align-items-center flex-grow-1">
+                        <div class="col-md-4">
+                            <select name="companyId" class="form-select form-select-sm">
+                                <option value="">All Companies</option>
+                                <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.companyName}"
+                                        th:selected="${c.id == selectedCompanyId}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="">All Statuses</option>
+                                <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"
+                                        th:selected="${st == selectedStatus}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                            <a th:href="@{/officer/applications}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Company & Role</th>
+                            <th>Applied Date</th>
+                            <th>Current Status</th>
+                            <th style="min-width: 340px;">Update Interview / Selection Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(applications)}">
+                            <td colspan="5" class="text-center text-muted py-4">No applications found.</td>
+                        </tr>
+                        <tr th:each="a : ${applications}">
+                            <td>
+                                <div class="fw-semibold" th:text="${a.studentName}">Name</div>
+                                <small class="text-muted" th:text="${a.registrationNumber} + ' • CGPA ' + ${a.cgpa}">Details</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${a.companyName}">Company</div>
+                                <small class="text-muted" th:text="${a.jobRole}">Role</small>
+                            </td>
+                            <td class="small" th:text="${#temporals.format(a.applicationDate, 'dd MMM yyyy')}">Date</td>
+                            <td>
+                                <span class="badge" th:classappend="${a.statusBadgeClass}" th:text="${a.statusDisplayName}">Status</span>
+                                <div class="small text-muted mt-1" th:text="${a.remarks}">Remarks</div>
+                            </td>
+                            <td>
+                                <form th:action="@{/officer/applications/{id}/status(id=${a.id})}" method="post" class="row g-1 align-items-center">
+                                    <input type="hidden" name="filterCompanyId" th:value="${selectedCompanyId}">
+                                    <input type="hidden" name="filterStatus" th:value="${selectedStatus}">
+                                    <div class="col-5">
+                                        <select name="status" class="form-select form-select-sm">
+                                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"
+                                                    th:selected="${st == a.status}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="text" name="remarks" th:value="${a.remarks}"
+                                               class="form-control form-control-sm" placeholder="Remarks...">
+                                    </div>
+                                    <div class="col-2">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

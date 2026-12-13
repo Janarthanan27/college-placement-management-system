@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registered Students')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Registered Students')}"></header>
+        <main class="content-body">
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <form th:action="@{/officer/students}" method="get" class="row g-2 align-items-center flex-grow-1">
+                        <div class="col-md-4">
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                                   placeholder="Search by name or registration number...">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="department" class="form-select form-select-sm">
+                                <option value="">All Departments</option>
+                                <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"
+                                        th:selected="${dept == department}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                            <a th:href="@{/officer/students}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Reg. No</th>
+                            <th>Name & Email</th>
+                            <th>Department</th>
+                            <th>Batch</th>
+                            <th>CGPA</th>
+                            <th>10th / 12th</th>
+                            <th>Backlogs</th>
+                            <th>Resume</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="8" class="text-center text-muted py-4">No students match your criteria.</td>
+                        </tr>
+                        <tr th:each="s : ${students}">
+                            <td class="fw-semibold" th:text="${s.registrationNumber}">RegNo</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${s.fullName}">Name</div>
+                                <small class="text-muted" th:text="${s.email}">Email</small>
+                            </td>
+                            <td th:text="${s.department}">Dept</td>
+                            <td th:text="${s.graduationYear}">2026</td>
+                            <td><span class="badge bg-primary-subtle text-primary" th:text="${s.cgpa ?: 'N/A'}">8.0</span></td>
+                            <td class="small" th:text="${(s.tenthPercentage ?: '-') + '% / ' + (s.twelfthPercentage ?: '-') + '%'}">90/88</td>
+                            <td>
+                                <span th:classappend="${s.currentBacklogs == 0} ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
+                                      class="badge" th:text="${s.currentBacklogs}">0</span>
+                            </td>
+                            <td>
+                                <a th:if="${s.resumeUrl != null and !s.resumeUrl.isEmpty()}" th:href="${s.resumeUrl}" target="_blank"
+                                   class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-pdf"></i> Resume</a>
+                                <span th:if="${s.resumeUrl == null or s.resumeUrl.isEmpty()}" class="text-muted small">Not uploaded</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

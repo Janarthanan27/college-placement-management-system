@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Eligibility Checker')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Automated Eligibility Verification')}"></header>
+        <main class="content-body">
+            <div class="panel-card mb-4">
+                <div class="panel-card-header">
+                    <form th:action="@{/officer/eligibility}" method="get" class="row g-2 align-items-center flex-grow-1">
+                        <div class="col-md-5">
+                            <select name="companyId" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option th:each="c : ${companies}" th:value="${c.id}"
+                                        th:text="${c.companyName} + ' - ' + ${c.jobRole}"
+                                        th:selected="${selectedCompany != null and c.id == selectedCompany.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="filter" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="ALL" th:selected="${filter == 'ALL'}">Show All Students</option>
+                                <option value="ELIGIBLE" th:selected="${filter == 'ELIGIBLE'}">Eligible Only</option>
+                                <option value="INELIGIBLE" th:selected="${filter == 'INELIGIBLE'}">Not Eligible Only</option>
+                            </select>
+                        </div>
+                    </form>
+                    <div th:if="${selectedCompany != null}" class="d-flex gap-2">
+                        <span class="badge badge-eligible px-3 py-2" th:text="'Eligible: ' + ${eligibleCount}">Eligible: 0</span>
+                        <span class="badge badge-ineligible px-3 py-2" th:text="'Not Eligible: ' + ${ineligibleCount}">Not Eligible: 0</span>
+                    </div>
+                </div>
+
+                <div th:if="${selectedCompany != null and selectedCompany.eligibility != null}" class="p-3 bg-light border-bottom small">
+                    <strong>Criteria for <span th:text="${selectedCompany.companyName}">Company</span>:</strong>
+                    Department: <span class="badge bg-white text-dark border" th:text="${selectedCompany.eligibility.requiredDepartment}">IT</span>
+                    Min CGPA: <span class="badge bg-white text-dark border" th:text="${selectedCompany.eligibility.minimumCgpa}">7.0</span>
+                    Max Backlogs: <span class="badge bg-white text-dark border" th:text="${selectedCompany.eligibility.maxAllowedBacklogs}">0</span>
+                    Batch: <span class="badge bg-white text-dark border" th:text="${selectedCompany.eligibility.requiredGraduationYear}">2026</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Reg. No</th>
+                            <th>Student Name</th>
+                            <th>Department</th>
+                            <th>Eligibility Status</th>
+                            <th>Reason / Evaluation</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${evaluations == null or #lists.isEmpty(evaluations)}">
+                            <td colspan="5" class="text-center text-muted py-4">No matching student evaluations found.</td>
+                        </tr>
+                        <tr th:each="e : ${evaluations}">
+                            <td class="fw-semibold" th:text="${e.registrationNumber}">RegNo</td>
+                            <td th:text="${e.studentName}">Name</td>
+                            <td th:text="${e.studentDepartment}">Dept</td>
+                            <td>
+                                <span th:if="${e.eligible}" class="badge badge-eligible px-3 py-2">Eligible</span>
+                                <span th:if="${!e.eligible}" class="badge badge-ineligible px-3 py-2">Not Eligible</span>
+                            </td>
+                            <td class="small" th:classappend="${e.eligible} ? 'text-success' : 'text-danger'"
+                                th:text="${e.reasonSummary}">Reason</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
